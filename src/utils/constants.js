@@ -24,83 +24,24 @@ export const Contributors = [
     '宝钟玛琳保护协会'
 ]
 
-const mobileHomePath = '/#/mobile/main'
-const mobileHomeIcon = '/images/home.png' // bg-color: #848484
-const mobileHomeActiveIcon = '/images/home-active.png' // bg-color: #f0250f
-const mobilePlaylistPath = '/#/mobile/playlist'
-const mobilePlaylistIcon = '/images/playlist.png'
-const mobilePlaylistActiveIcon = '/images/playlist-active.png'
-const mobileAboutUsPath = '/#/mobile/aboutUs'
-const mobileAboutUsIcon = '/images/about-us.png'
-const mobileAboutUsActiveIcon = '/images/about-us-active.png'
-export const tabList = {
-    zh_CN: [
-        {
-            'tabTitle': '主页',
-            'curr': true,
-            'href': mobileHomePath,
-            'icon': mobileHomeIcon,
-            'activeIcon': mobileHomeActiveIcon
-        },
-        {
-            'tabTitle': '播放列表',
-            'curr': false,
-            'href': mobilePlaylistPath,
-            'icon': mobilePlaylistIcon,
-            'activeIcon': mobilePlaylistActiveIcon
-        },
-        {
-            'tabTitle': '关于我们',
-            'curr': false,
-            'href': mobileAboutUsPath,
-            'icon': mobileAboutUsIcon,
-            'activeIcon': mobileAboutUsActiveIcon
-        }
-    ],
-    ja_JP: [
-        {
-            'tabTitle': 'ホーム',
-            'curr': true,
-            'href': mobileHomePath, // vue router path
-            'icon': mobileHomeIcon,
-            'activeIcon': mobileHomeActiveIcon
-        },
-        {
-            'tabTitle': '再生リスト',
-            'curr': false,
-            'href': mobilePlaylistPath,
-            'icon': mobilePlaylistIcon,
-            'activeIcon': mobilePlaylistActiveIcon
-        },
-        {
-            'tabTitle': '私たちにおいて',
-            'curr': false,
-            'href': mobileAboutUsPath,
-            'icon': mobileAboutUsIcon,
-            'activeIcon': mobileAboutUsActiveIcon
-        }
-    ],
-    en: [
-        {
-            'tabTitle': 'Home',
-            'curr': true,
-            'href': mobileHomePath,
-            'icon': mobileHomeIcon,
-            'activeIcon': mobileHomeActiveIcon
-        },
-        {
-            'tabTitle': 'Playlist',
-            'curr': false,
-            'href': mobilePlaylistPath,
-            'icon': mobilePlaylistIcon,
-            'activeIcon': mobilePlaylistActiveIcon
-        },
-        {
-            'tabTitle': 'About Us',
-            'curr': false,
-            'href': mobileAboutUsPath,
-            'icon': mobileAboutUsIcon,
-            'activeIcon': mobileAboutUsActiveIcon
-        }
-    ]
-}
+export const tabList = [
+    {
+        title: {zh_CN: '主页', ja_JP: 'ホーム', en: 'Home'},
+        to: '/mobile/main',
+        icon: '/images/home.png',
+        activeIcon: '/images/home-active.png'
+    },
+    {
+        title: {zh_CN: '播放列表', ja_JP: '再生リスト', en: 'Playlist'},
+        to: '/mobile/playlist',
+        icon: '/images/playlist.png',
+        activeIcon: '/images/playlist-active.png',
+        showPlayListSize: true
+    },
+    {
+        title: {zh_CN: '关于我们', ja_JP: '私たちにおいて', en: 'About Us'},
+        to: '/mobile/aboutUs',
+        icon: '/images/about-us.png',
+        activeIcon: '/images/about-us-active.png'
+    }
+]

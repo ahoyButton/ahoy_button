@@ -4,57 +4,58 @@
   "private": true,
   "license": "MIT",
   "engines": {
-    "node": ">=22.11.0"
+    "node": "^22.18.0 || >=24.11.0"
   },
   "overrides": {
     "@vue/cli-service": {
-      "webpack-dev-server": "^5.2.7"
+      "webpack-dev-server": "^6.4.0"
     },
     "@vue/component-compiler-utils": {
-      "postcss": "^8.5.31"
+      "postcss": "^8.5.35"
     },
-    "postcss-selector-parser": "^7.1.7",
-    "serialize-javascript": "^7.1.2",
-    "sockjs": {
-      "uuid": "^11.1.1"
+    "css-select": {
+      "css-what": "^8.1.0"
     },
-    "yorkie": {
-      "cross-spawn": "^6.0.6"
+    "postcss-selector-parser": "^7.2.1",
+    "serialize-javascript": "^7.1.5",
+    "vue-i18n-extract": {
+      "glob": "^15.0.5"
     }
   },
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint",
+    "lint": "eslint --fix",
     "analyse": "vue-cli-service build --report",
     "gen-resource": "bash src/genVoices.sh",
     "i18n:report": "vue-i18n-extract --vueFiles './src/**/*.{js,vue}' --languageFiles './src/locales/**/*.json'"
   },
   "dependencies": {
-    "@nutui/nutui": "^2.3.16",
+    "@element-plus/icons-vue": "^2.3.2",
+    "@nutui/icons-vue": "^0.1.1",
+    "@nutui/nutui": "^4.3.16",
     "animate.css": "^4.1.1",
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "core-js": "^3.51.0",
     "dayjs": "^1.11.23",
     "dom-confetti": "^0.2.2",
-    "element-ui": "^2.15.14",
-    "vue": "2.7.16",
-    "vue-github-buttons": "^3.1.0",
-    "vue-i18n": "^8.28.2",
-    "vue-router": "^3.6.5",
-    "vuex": "^3.6.2"
+    "element-plus": "^2.14.9",
+    "vue": "3.5.47",
+    "vue-i18n": "^11.5.2",
+    "vue-router": "^5.7.1",
+    "vuex": "^4.1.0"
   },
   "devDependencies": {
-    "@babel/eslint-parser": "^7.29.9",
-    "@nutui/babel-plugin-separate-import": "^1.2.2",
+    "@eslint/js": "^10.0.1",
     "@vue/cli-plugin-babel": "^5.0.9",
-    "@vue/cli-plugin-eslint": "^5.0.9",
     "@vue/cli-service": "^5.0.9",
-    "babel-plugin-component": "^1.1.1",
-    "eslint": "^8.57.1",
-    "eslint-plugin-vue": "^10.11.1",
-    "sass": "^1.106.1",
-    "sass-loader": "^17.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "eslint-webpack-plugin": "^6.0.0",
+    "globals": "^17.15.0",
+    "sass": "^1.109.0",
+    "sass-loader": "^17.1.1",
+    "vue-eslint-parser": "^10.5.1",
     "vue-i18n-extract": "^2.0.7"
   }
 }

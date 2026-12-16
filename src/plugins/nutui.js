@@ -1,39 +1,27 @@
-import Vue from 'vue'
 import {
-    Avatar,
-    BackTop,
-    Badge,
-    Button,
-    ButtonGroup,
-    Cell,
-    Col,
-    Menu,
-    NavBar,
-    Popup,
-    Row,
-    SideNavBar,
-    SideNavBarItem,
-    Slider,
-    Switch,
-    Tabbar,
-    Toast
+    ActionSheet, Avatar, Backtop, Badge, Button, Cell, Col, Navbar,
+    Popup, Row, Switch, Tabbar, TabbarItem
 } from '@nutui/nutui'
-import '@nutui/nutui/dist/nutui.css'
+import '@nutui/icons-vue/dist/style_icon.css'
+import '@nutui/nutui/dist/packages/actionsheet/style/css.mjs'
+import '@nutui/nutui/dist/packages/avatar/style/css.mjs'
+import '@nutui/nutui/dist/packages/backtop/style/css.mjs'
+import '@nutui/nutui/dist/packages/badge/style/css.mjs'
+import '@nutui/nutui/dist/packages/button/style/css.mjs'
+import '@nutui/nutui/dist/packages/cell/style/css.mjs'
+import '@nutui/nutui/dist/packages/col/style/css.mjs'
+import '@nutui/nutui/dist/packages/navbar/style/css.mjs'
+import '@nutui/nutui/dist/packages/popup/style/css.mjs'
+import '@nutui/nutui/dist/packages/row/style/css.mjs'
+import '@nutui/nutui/dist/packages/switch/style/css.mjs'
+import '@nutui/nutui/dist/packages/tabbar/style/css.mjs'
+import '@nutui/nutui/dist/packages/tabbaritem/style/css.mjs'
+import '@nutui/nutui/dist/packages/toast/style/css.mjs'
 
-Avatar.install(Vue)
-BackTop.install(Vue)
-Badge.install(Vue)
-Button.install(Vue)
-ButtonGroup.install(Vue)
-Cell.install(Vue)
-Col.install(Vue)
-Menu.install(Vue)
-NavBar.install(Vue)
-Popup.install(Vue)
-Row.install(Vue)
-SideNavBar.install(Vue)
-SideNavBarItem.install(Vue)
-Slider.install(Vue)
-Switch.install(Vue)
-Tabbar.install(Vue)
-Toast.install(Vue)
+export default function installNutUI(app) {
+    const components = [
+        ActionSheet, Avatar, Backtop, Badge, Button, Cell, Col, Navbar,
+        Popup, Row, Switch, Tabbar, TabbarItem
+    ]
+    components.forEach(component => app.use(component))
+}

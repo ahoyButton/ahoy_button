@@ -5,23 +5,18 @@
              :class="{'rainbow-text':rainbowText}">
             <div ref="mainTitle">{{$t('buttons.mainTitle')}}</div>
         </div>
-        <el-row style="margin: 20px 0;" type="flex" justify="center">
-            <el-col :span="3" style="text-align: center;">
-                <el-switch v-model="isOrdered"
-                           active-color="#c16275"
-                           :active-text="$t('buttons.playListMode')">
-                </el-switch>
-            </el-col>
+        <el-row style="margin: 20px 0;" justify="center">
+            <el-switch v-model="isOrdered" :active-text="$t('buttons.playListMode')" />
         </el-row>
 
         <el-card v-for="(group, index) in btnGroups" class="group" :key="index">
-            <template v-slot:header>
-                <el-badge :hidden="!!!group.isNew" value="NEW">
+            <template #header>
+                <el-badge :hidden="!group.isNew" value="NEW">
                     <span class="bth-group-title">{{group.group_name.lang[lang]}}</span>
                 </el-badge>
             </template>
             <el-row :gutter="15" class="btn-row">
-                <el-badge v-for="(btn, i) in group.buttons" :hidden="!!!btn.isNew" value="NEW" :key="i">
+                <el-badge v-for="(btn, i) in group.buttons" :hidden="!btn.isNew" value="NEW" :key="i">
                     <el-button type="danger"
                                round
                                class="sound-btn"
@@ -33,7 +28,7 @@
         </el-card>
 
         <el-card v-if="showEgg" class="group">
-            <template v-slot:header>
+            <template #header>
                 <span class="bth-group-title shield">{{egg.group_name.lang[lang]}}</span>
             </template>
             <el-row :gutter="15" class="btn-row">
@@ -47,12 +42,12 @@
         </el-card>
 
         <!--弹出内容垂直居中-->
-        <el-popover placement="bottom-start">
-            <template v-slot:reference>
+        <el-popover placement="bottom-start" trigger="click" :width="176">
+            <template #reference>
                 <el-button class="sound-control"
                            type="danger"
-                           circle
-                           :icon="soundControlIcon">
+                           circle>
+                    <i class="iconfont" :class="soundIconClass"></i>
                 </el-button>
             </template>
             <div class="popover-container">
@@ -60,7 +55,7 @@
                            class="iconfont sound-icon"
                            :class="soundIconClass">
                 </el-button>
-                <el-slider class="sound-slider" v-model.number.lazy="volume"></el-slider>
+                <el-slider class="sound-slider" v-model="volume"></el-slider>
             </div>
         </el-popover>
 
@@ -71,8 +66,9 @@
                           :max="99">
                     <el-button type="primary"
                                circle
-                               icon="iconfont el-icon-abcategory"
+                               :aria-label="$t('playList.dialogTitle')"
                                @click="showPlayList">
+                        <i class="iconfont el-icon-abcategory"></i>
                     </el-button>
                 </el-badge>
             </div>
@@ -83,11 +79,10 @@
 </template>
 
 <script>
-    import { Notification } from 'element-ui'
+    import { ElNotification } from 'element-plus'
     import {mapState} from 'vuex'
     import {Player} from '@/utils/player'
     import PlayList from './PlayList'
-    //import LiveInfo from '@/components/LiveInfo'
     import {
         ADD_ORDER,
         OPEN_PLAY_LIST_DIALOG
@@ -105,8 +100,7 @@
             GetVolumeMixin
         ],
         components: {
-            PlayList,
-            //LiveInfo
+            PlayList
         },
         data() {
             return {
@@ -140,15 +134,15 @@
               doConfetti(event.target)
               this.play(item)
             },
-            play(item) {
+            async play(item) {
                 if (this.isOrdered) {
                     this.$store.commit(ADD_ORDER, item)
                 }
                 const player = new Player(AUDIO_PREFIX, this.volume)
                 try {
-                    player.play(item.path)
+                    await player.play(item.path)
                 } catch (e) {
-                    Notification.error({
+                    ElNotification.error({
                         "title": this.$t('playList.error'),
                         "message": e.toString()
                     })
@@ -172,12 +166,6 @@
                     'el-icon-absound-Mute': !this.volume
                 }
             },
-            soundControlIcon() {
-                return [
-                        'iconfont',
-                        this.volume?'el-icon-absound-filling':'el-icon-absound-Mute'
-                    ].join(' ')
-            },
             playListLength() {
                 return this.$store.state.playList.length
             }
@@ -186,9 +174,9 @@
 </script>
 
 <style lang="scss" scoped>
-@import '../../styles/animations';
-@import '../../styles/mixins';
-@import '../../styles/variables';
+@use '../../styles/animations' as *;
+@use '../../styles/mixins' as *;
+@use '../../styles/variables' as *;
 
 .group {
     padding: 10px;
@@ -197,6 +185,8 @@
 
 .sound-btn {
     font-size: $normal-text-font-size;
+    height: 44px;
+    padding: 12px 23px;
     margin-bottom: 15px;
     margin-left: 22px;
     background-color: $ahoy-primary-color;
@@ -204,11 +194,12 @@
 }
 
 .egg-btn {
+    padding-inline: 20px;
     background-color: $shield-color;
     border: 0;
 }
 
-.sound-control {
+.sound-control.is-circle {
     @include fixedButton(60px, ("bottom": 30px, "left": 20px));
 }
 
@@ -270,14 +261,16 @@
 }
 
 .sound-icon {
-    float: left;
+    flex: 0 0 54px;
+    height: 54px;
     margin-left: 5px;
     font-size: $icon-font-size;
     border: 0;
 }
 
 .sound-slider {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     margin-left: 5px;
     margin-right: 10px;
 }
@@ -289,5 +282,10 @@
 
 .play-list-btn {
     @include fixedButton(60px, ("bottom": 100px, "right": 20px));
+
+    .el-button {
+        width: 58px;
+        height: 58px;
+    }
 }
 </style>

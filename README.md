@@ -11,17 +11,23 @@ playlist:
 ![](screenshots/playlist.jpg)
 
 ## Project setup
-```
+Use Node.js `^22.18.0 || >=24.11.0`. Node.js 24.11+ on the 24.x line is recommended.
+
+```sh
 npm install
+```
 
-python3 -m venv ./venv
-# Windows
-# ./venv/Scripts/activate.bat
+### Voice data generator (optional)
 
-# Linux/Git Bash
-source ./venv/bin/activate
+The generator requires Python 3.10 or later. Run these commands from the project root.
 
-pip install -r requirements.txt
+```sh
+python3 -m venv src/ahoy_button_venv
+# macOS and Linux
+source src/ahoy_button_venv/bin/activate
+# Windows (Git Bash)
+# source src/ahoy_button_venv/Scripts/activate
+python -m pip install -r src/requirements.txt
 ```
 
 ### Compiles and hot-reloads for development

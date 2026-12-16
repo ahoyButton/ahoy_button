@@ -1,4 +1,6 @@
-import {CLEAN_ALL_ITEMS, CLOSE_PLAY_LIST_DIALOG} from '@/store/mutation-types'
+import {CLEAN_ALL_ITEMS} from '@/store/mutation-types'
+import {AUDIO_PREFIX} from '@/utils/constants'
+import {Player} from '@/utils/player'
 
 export default {
     data() {
@@ -6,12 +8,23 @@ export default {
             currentIndex: 0,
             isPlaying: false,
             isPaused: false,
-            isLoop: false,
-            isError: false,
-            errMsg: ""
+            isLoop: false
         }
     },
+    created() {
+        this.audio = new Player(AUDIO_PREFIX, this.volume, this.handleOrder)
+    },
+    beforeUnmount() {
+        this.audio.stop()
+    },
     methods: {
+        handlePlayError(error) {
+            // Changing tracks or stopping before play() resolves cancels that request.
+            if (error.name === 'AbortError') return
+            this.isPlaying = false
+            this.isPaused = false
+            this.showPlayError(error)
+        },
         startPlay() {
             if (this.isPaused) {
                 this.handlePause()
@@ -35,30 +48,12 @@ export default {
 
             this.audio.volume = this.volume
             this.isPlaying = true
-            try {
-                this.audio.play(this.listItems[this.currentIndex].path)
-            } catch (e) {
-                this.isError = true
-                this.errMsg = e.toString()
-                if (this.$toast) {  // for NutUI
-                    this.$toast.fail(this.$t('playList.error'))
-                }
-                return
-            }
+            this.audio.play(this.listItems[this.currentIndex].path).catch(this.handlePlayError)
             this.currentIndex++
         },
         handlePause() {
             if (this.isPaused) {
-                try {
-                    this.audio.continuePlay()
-                } catch (e) {
-                    this.isError = true
-                    this.errMsg = e.toString()
-                    if (this.$toast) {
-                        this.$toast.fail(this.$t('playList.error'))
-                    }
-                    return
-                }
+                this.audio.continuePlay().catch(this.handlePlayError)
                 this.isPaused = false
                 this.isPlaying = true
                 return
@@ -80,9 +75,6 @@ export default {
         handleClean() {
             this.handleStop()
             this.$store.commit(CLEAN_ALL_ITEMS)
-        },
-        handleClose() {
-            this.$store.commit(CLOSE_PLAY_LIST_DIALOG)
         }
     },
     computed: {

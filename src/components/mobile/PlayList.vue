@@ -10,26 +10,18 @@
         <nut-row class="play-list-info-row" style="margin-top: 1em">
             <nut-col :span="24" class="play-list-btn-panel">
                 <nut-button class="play-list-btn play-btn"
-                            type="light"
-                            shape="circle"
                             @click="startPlay">
                     {{$t('playList.play')}}
                 </nut-button>
                 <nut-button class="play-list-btn pause-btn"
-                            type="light"
-                            shape="circle"
                             @click="handlePause">
                     {{$t('playList.pause')}}
                 </nut-button>
                 <nut-button class="play-list-btn stop-btn"
-                            type="light"
-                            shape="circle"
                             @click="handleStop">
                     {{$t('playList.stop')}}
                 </nut-button>
                 <nut-button class="play-list-btn clear-btn"
-                            type="light"
-                            shape="circle"
                             @click="handleClean">
                     {{$t('playList.clear')}}
                 </nut-button>
@@ -43,7 +35,7 @@
         <nut-row class="play-list-info-row">
             <nut-col :span="24">
                 <div class="play-list-mode-switch">
-                    <nut-switch :active.sync="isLoop" size="small"></nut-switch>
+                    <nut-switch v-model="isLoop"></nut-switch>
                     <span style="margin-left: 5px">
                         {{$t('playList.loopMode')}}
                     </span>
@@ -65,8 +57,7 @@
     import PlayListControlMixin from '@/mixins/play-list-control'
     import GetVolumeMixin from '@/mixins/get-volume'
     import GetLangMixin from '@/mixins/get-lang'
-    import {Player} from '@/utils/player'
-    import {AUDIO_PREFIX} from '@/utils/constants'
+    import {showToast} from '@nutui/nutui'
 
     export default {
         name: "PlayList",
@@ -78,50 +69,59 @@
         components: {
             PlayListItem
         },
-        data() {
-            return {
-                audio: new Player(AUDIO_PREFIX, this.volume, this.handleOrder)
+        methods: {
+            showPlayError() {
+                showToast.fail(this.$t('playList.error'))
             }
         }
     }
 </script>
 
 <style lang="scss" scoped>
-@import '../../styles/variables';
+@use '../../styles/variables' as *;
 
 .play-list-btn-panel {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .play-list-btn {
-    color: $ahoy-text-color;
+    --nut-button-default-color: #{$ahoy-text-color};
+    --nut-button-border-width: 0;
     padding: 0 10px;
-    border: 1px;
 }
 
 .play-list-info-row {
+    display: block;
+    width: auto;
     margin: 0 10px;
 }
 
 .play-list-mode-switch {
+    --nut-switch-width: 34px;
+    --nut-switch-height: 18px;
+    --nut-switch-inside-width: 14px;
+    --nut-switch-inside-height: 14px;
+    --nut-switch-inside-close-transform: translateX(2px);
+    --nut-switch-inside-open-transform: translateX(18px);
     margin-bottom: 1em;
     font-size: 0.5em;
 }
 
 .play-btn {
-    background-color: #409eff;
+    --nut-button-default-bg-color: #409eff;
 }
 
 .pause-btn {
-    background-color: #ebb563;
+    --nut-button-default-bg-color: #ebb563;
 }
 
 .stop-btn {
-    background-color: gray;
+    --nut-button-default-bg-color: gray;
 }
 
 .clear-btn {
-    background-color: #f78989;
+    --nut-button-default-bg-color: #f78989;
 }
 </style>

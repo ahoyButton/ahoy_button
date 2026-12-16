@@ -1,7 +1,7 @@
 export default {
     directives: {
         touch: {
-            bind: function (el, binding) {
+            mounted: function (el, binding) {
                 let touchType = binding.arg; // 传入参数: press swipeRight swipeLeft swipeTop swipeDown Tap
                 let timeOutEvent = 0;
                 // 记录滑动距离

@@ -1,12 +1,12 @@
 <template>
     <div>
-        <nut-row class="mobile-btn-panel-title">
+        <nut-row type="flex" class="mobile-btn-panel-title">
             <nut-col :span="24">{{$t('buttons.mainTitle')}}</nut-col>
         </nut-row>
-        <nut-row style="margin-bottom: 2rem;">
+        <nut-row type="flex" style="margin-bottom: 2rem;">
             <nut-col :span="24"
                      style="text-align: center">
-                <nut-switch :active.sync="isListMode">
+                <nut-switch v-model="isListMode">
                 </nut-switch>
                 <span style="margin-left: 1rem">
                     {{$t('buttons.playListMode')}}
@@ -15,19 +15,17 @@
         </nut-row>
 
         <el-card v-for="(group, index) in btnGroups" :key="index" class="group">
-            <template v-slot:header>
-                <nut-badge value="NEW" :hidden="!!!group.isNew">
+            <template #header>
+                <nut-badge value="NEW" :hidden="!group.isNew">
                     <span style="font-size: 1.5rem;">{{group.group_name.lang[lang]}}</span>
                 </nut-badge>
             </template>
             <nut-row type="flex" flex-wrap="wrap">
-                <nut-badge value="NEW" :hidden="!!!btn.isNew"
+                <nut-badge value="NEW" :hidden="!btn.isNew"
                            v-for="(btn, i) in group.buttons"
                            :key="i" style="margin-top: 0.5em"
-                           right="2em">
-                    <nut-button class="sound-btn"
-                                type="light" shape="circle"
-                                @click="play(btn)">
+                           :right="24">
+                    <nut-button class="sound-btn" @click="play(btn)">
                         {{btn.name.lang[lang]}}
                     </nut-button>
                 </nut-badge>
@@ -41,13 +39,10 @@
     import {Player} from '@/utils/player'
     import {ADD_ORDER} from '@/store/mutation-types'
     import {AUDIO_PREFIX} from '@/utils/constants'
-    //import LiveInfo from '@/components/LiveInfo'
+    import {showToast} from '@nutui/nutui'
 
     export default {
         name: "Buttons",
-        components: {
-            //LiveInfo
-        },
         data() {
             return {
                 isListMode: false,
@@ -65,15 +60,15 @@
             ])
         },
         methods: {
-            play(item) {
+            async play(item) {
                 if (this.isListMode) {
                     this.$store.commit(ADD_ORDER, item)
                 }
                 const player = new Player(this.sourcePrefix, this.volume)
                 try {
-                    player.play(item.path)
-                } catch (e) {
-                    this.$toast.fail(this.$t('playList.error'))
+                    await player.play(item.path)
+                } catch {
+                    showToast.fail(this.$t('playList.error'))
                 }
             }
         }
@@ -81,7 +76,7 @@
 </script>
 
 <style lang="scss" scoped>
-@import '../../styles/variables';
+@use '../../styles/variables' as *;
 
 .mobile-btn-panel-title {
     text-align: center;
@@ -91,9 +86,17 @@
 .sound-btn {
     margin-bottom: 0.5rem;
     margin-right: 0.5rem;
-    padding: 0 1em;
-    background-color: $ahoy-primary-color;
-    color: $ahoy-text-color;
+    max-width: calc(100% - 0.5rem);
+    min-height: 38px;
+    height: auto;
+    padding: 0.5em 1em;
+    display: inline-flex;
+    align-items: center;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    --nut-button-default-bg-color: #{$ahoy-primary-color};
+    --nut-button-default-color: #{$ahoy-text-color};
+    --nut-button-border-width: 0;
 }
 
 .group {

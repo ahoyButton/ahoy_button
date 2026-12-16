@@ -1,5 +1,5 @@
 <template>
-    <el-card class="nav-bar" body-style="{height:100%}">
+    <el-card class="nav-bar">
         <el-row :gutter="5">
             <el-col :span="2">
               <div class="title">{{$t('buttons.mainTitle')}}</div>
@@ -11,25 +11,24 @@
                 <el-button-group>
                 <el-button round type="danger"
                            class="btn ytb-btn"
-                           icon="iconfont el-icon-abyoutube"
                            @click="see(YTB_URL)">
+                    <i class="iconfont el-icon-abyoutube" aria-hidden="true"></i>
                     Marine Ch. 宝鐘マリン
                 </el-button>
                 <el-button round type="primary"
                            class="btn twt-btn"
-                           icon="iconfont el-icon-absocialtwitteroutline"
                            @click="see(TWT_URL)">
+                    <i class="iconfont el-icon-absocialtwitteroutline" aria-hidden="true"></i>
                     @houshoumarine
                 </el-button>
                 </el-button-group>
             </el-col>
             <el-col :span="11">
                     <el-dropdown @command="changeLang" class="lang-selector">
-                        <el-button circle
-                                   class="btn lang-btn"
-                                   icon="iconfont el-icon-abdiqiu">
+                        <el-button circle class="btn lang-btn">
+                            <i class="iconfont el-icon-abdiqiu" aria-hidden="true"></i>
                         </el-button>
-                        <template v-slot:dropdown>
+                        <template #dropdown>
                             <el-dropdown-menu>
                                 <el-dropdown-item v-for="lang in languages"
                                                   :command="lang.value"
@@ -39,9 +38,9 @@
                             </el-dropdown-menu>
                         </template>
                     </el-dropdown>
-                    <el-button icon="iconfont el-icon-abgithub"
-                                class="help-us-btn"
-                                @click="see(PROJECT_REPO_URL)">
+                    <el-button class="help-us-btn"
+                               @click="see(PROJECT_REPO_URL)">
+                        <i class="iconfont el-icon-abgithub" aria-hidden="true"></i>
                         {{$t('header.helpUsImprove')}}
                     </el-button>
             </el-col>
@@ -75,11 +74,12 @@
 </script>
 
 <style lang="scss" scoped>
-@import '../../styles/mixins';
-@import '../../styles/variables';
+@use '../../styles/mixins' as *;
+@use '../../styles/variables' as *;
 
 .nav-bar {
     @include stickyHeader;
+    box-sizing: content-box;
     margin: 0;
     padding: 15px 5px;
     height: 64px;
@@ -89,11 +89,20 @@
     color: $ahoy-text-color;
 }
 
-.btn {
+.btn, .help-us-btn {
+    height: 58px;
     margin-top: -15px;
     font-size: $small-font-size;
     display: flex;
     align-items: center;
+}
+
+.btn.is-round {
+    padding: 12px 23px;
+}
+
+.btn.is-round .iconfont, .help-us-btn .iconfont {
+    margin-right: 5px;
 }
 
 .ytb-btn {
@@ -105,11 +114,15 @@
 }
 
 .help-us-btn {
-    margin-top: -15px;
+    padding: 12px 20px;
     font-size: $normal-text-font-size;
-    display: flex;
-    align-items: center;
     float: right;
+}
+
+@media (max-width: 1080px) {
+    .btn.is-round, .help-us-btn {
+        padding-inline: 10px;
+    }
 }
 
 .title {
@@ -137,7 +150,9 @@
     cursor: pointer;
 }
 
-.lang-btn {
+.lang-btn.is-circle {
+    width: 56px;
+    height: 56px;
     margin-left: 10px;
     border: 0;
     background-color: $ahoy-primary-color;

@@ -1,21 +1,23 @@
 <template>
-    <el-dialog :visible="show" center
-               :before-close="handleClose"
-               :show-close="false">
-        <template v-slot:title>
+    <el-dialog :model-value="show" center
+               @update:model-value="handleClose"
+               :show-close="false"
+               style="--el-dialog-padding-primary: 0px"
+               modal-class="play-list-dialog-overlay">
+        <template #header="{ close, titleId }">
             <div class="play-list-title">
-                <span>
+                <span :id="titleId">
                     {{titleInfo}}
                 </span>
                 <el-button class="close-btn"
                            circle
-                           @click="handleClose">
-                    <i class="el-icon-close"></i>
+                           @click="close">
+                    <template #icon><Close /></template>
                 </el-button>
             </div>
         </template>
-        <div>
-            <el-alert v-show="isError" show-icon
+        <div class="play-list-content">
+            <el-alert v-if="isError" show-icon
                       class="err-bar"
                       type="error"
                       :title="$t('playList.error')"
@@ -38,7 +40,6 @@
             </el-row>
             <el-row>
                 <el-switch v-model="isLoop"
-                           active-color="#c16275"
                            :active-text="$t('playList.loopMode')"
                            style="margin-bottom: 10px">
                 </el-switch>
@@ -46,23 +47,23 @@
             <el-row>
                 <el-button-group>
                   <el-button type="primary" @click="startPlay"
-                             icon="el-icon-video-play"
                              :disabled="isPlayListEmpty">
+                      <template #icon><VideoPlay /></template>
                       {{$t('playList.play')}}
                   </el-button>
                   <el-button type="warning" @click="handlePause"
-                             icon="el-icon-video-pause"
                              :disabled="isPlayListEmpty">
+                      <template #icon><VideoPause /></template>
                       {{$t('playList.pause')}}
-                  </el-button>            
+                  </el-button>
                   <el-button type="info" @click="handleStop"
-                             icon="el-icon-switch-button"
                              :disabled="isPlayListEmpty">
+                      <template #icon><SwitchButton /></template>
                       {{$t('playList.stop')}}
                   </el-button>
                   <el-button type="danger" @click="handleClean"
-                             icon="el-icon-delete"
                              :disabled="isPlayListEmpty">
+                      <template #icon><Delete /></template>
                       {{$t('playList.clear')}}
                   </el-button>
                 </el-button-group>
@@ -72,9 +73,8 @@
 </template>
 
 <script>
-import {Player} from '@/utils/player'
-import {REMOVE_ORDER} from '@/store/mutation-types'
-import {AUDIO_PREFIX} from '@/utils/constants'
+import {CLOSE_PLAY_LIST_DIALOG, REMOVE_ORDER} from '@/store/mutation-types'
+import { Close, Delete, SwitchButton, VideoPause, VideoPlay } from '@element-plus/icons-vue'
 
 import PlayListControlMixin from '@/mixins/play-list-control'
 import GetLangMixin from '@/mixins/get-lang'
@@ -82,6 +82,13 @@ import GetVolumeMixin from '@/mixins/get-volume'
 
 export default {
     name: 'PlayList',
+    components: {
+        Close,
+        Delete,
+        SwitchButton,
+        VideoPause,
+        VideoPlay
+    },
     mixins: [
         PlayListControlMixin,
         GetLangMixin,
@@ -89,10 +96,22 @@ export default {
     ],
     data() {
         return {
-            audio: new Player(AUDIO_PREFIX, this.volume, this.handleOrder)
+            isError: false,
+            errMsg: ''
         }
     },
+    deactivated() {
+        // A cached dialog must release its scroll lock when leaving the PC view.
+        if (this.show) this.handleClose()
+    },
     methods: {
+        handleClose() {
+            this.$store.commit(CLOSE_PLAY_LIST_DIALOG)
+        },
+        showPlayError(error) {
+            this.isError = true
+            this.errMsg = error.toString()
+        },
         removeItem(index) {
             if (index < this.currentIndex) {
                 this.currentIndex -= 1
@@ -129,9 +148,9 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-@import '../../styles/variables';
+@use '../../styles/variables' as *;
 
-.el-dialog__wrapper {
+:global(.play-list-dialog-overlay .el-overlay-dialog) {
   background: rgba(255, 255, 255, 0.45);
   box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
   backdrop-filter: blur(13.0px);
@@ -139,16 +158,17 @@ export default {
   border-radius: 10px;
 }
 
+.play-list-content {
+    padding: 35px 25px 30px;
+}
+
 .err-bar {
     margin-top: -20px;
 }
 
 .play-list-title {
-    height: 100%;
-    width: 100%;
     background-color: $ahoy-primary-color;
-    padding: 20px 20px 10px 20px;
-    margin: -20px -20px 0;
+    padding: 20px 52px 10px;
     font-size: 25px;
     color: $ahoy-text-color;
     position: relative;
@@ -159,8 +179,8 @@ export default {
     color: $ahoy-text-color;
     background-color: $ahoy-primary-color;
     position: absolute;
-    top: 33%;
-    bottom: 33%;
+    top: 50%;
+    transform: translateY(-50%);
     right: 20px;
     border: 0;
     display: flex;
@@ -182,6 +202,8 @@ export default {
 }
 
 .play-list-item {
+    height: 32px;
+    padding: 0 10px;
     color: $ahoy-text-color;
     font-size: $normal-text-font-size;
     margin-right: 20px;
@@ -189,7 +211,9 @@ export default {
     margin-bottom: 10px;
 }
 
-.el-button {
+.el-button-group .el-button {
+    height: 42px;
+    padding: 12px 20px;
     font-size: $small-font-size;
 }
 </style>

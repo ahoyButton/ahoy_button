@@ -6,7 +6,9 @@
       <transition name="backtop-anime"
                   enter-active-class="animate__animated animate__fadeInRight"
                   leave-active-class="animate__animated animate__fadeOutLeft">
-        <el-button class="back-top" v-show="goTop" plain circle type="primary" icon="el-icon-top" @click="toTop"></el-button>
+        <el-button class="back-top" v-show="goTop" plain circle type="primary" @click="toTop">
+          <template #icon><Top /></template>
+        </el-button>
       </transition>
   </div>
 </template>
@@ -15,6 +17,7 @@
 import ButtonsPanel from './Buttons'
 import FooterBar from './Footer'
 import HeaderBar from './Header'
+import { Top } from '@element-plus/icons-vue'
 
 export default {
   name: 'pc-app',
@@ -22,14 +25,19 @@ export default {
     ButtonsPanel,
     HeaderBar,
     FooterBar,
+    Top,
   },
   data() {
     return {
       goTop: false
     }
   },
-  mounted() {
+  activated() {
+    this.handleScroll()
     window.addEventListener('scroll', this.handleScroll, true)
+  },
+  deactivated() {
+    window.removeEventListener('scroll', this.handleScroll, true)
   },
   methods: {
     getScrollLength() {
@@ -57,13 +65,23 @@ export default {
 </script>
 
 <style lang="scss">
-@import '../../styles/mixins';
+@use '../../styles/mixins' as *;
+@use '../../styles/variables' as *;
 
 html,body,#pc {
   @include fullSize;
 }
 
-.back-top {
+#pc .el-switch {
+  --el-switch-on-color: #{$ahoy-primary-color};
+  height: 20px;
+}
+
+#pc .el-card__body {
+  overflow: visible;
+}
+
+#pc .back-top {
   @include fixedButton(60px, ("bottom": 30px, "right": 20px));
 }
 </style>

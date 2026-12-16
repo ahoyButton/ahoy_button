@@ -1,44 +1,32 @@
-import Vue from 'vue'
 import {
-    Alert,
-    Badge,
-    Button,
-    ButtonGroup,
-    Card,
-    Col,
-    Dialog,
-    Divider,
-    Dropdown,
-    DropdownItem,
-    DropdownMenu,
-    Icon,
-    Link,
-    Popover,
-    Row,
-    Slider,
-    Switch,
-    Tag,
-    Tooltip
-} from 'element-ui'
-import 'element-ui/lib/theme-chalk/index.css'
-import 'element-ui/lib/theme-chalk/base.css'
+    ElAlert, ElBadge, ElButton, ElCard, ElCol, ElDialog,
+    ElDivider, ElDropdown, ElLink,
+    ElPopover, ElRow, ElSlider, ElSwitch, ElTag
+} from 'element-plus'
+import 'element-plus/es/components/alert/style/css'
+import 'element-plus/es/components/badge/style/css'
+import 'element-plus/es/components/button/style/css'
+import 'element-plus/es/components/button-group/style/css'
+import 'element-plus/es/components/card/style/css'
+import 'element-plus/es/components/col/style/css'
+import 'element-plus/es/components/dialog/style/css'
+import 'element-plus/es/components/divider/style/css'
+import 'element-plus/es/components/dropdown/style/css'
+import 'element-plus/es/components/dropdown-item/style/css'
+import 'element-plus/es/components/dropdown-menu/style/css'
+import 'element-plus/es/components/link/style/css'
+import 'element-plus/es/components/notification/style/css'
+import 'element-plus/es/components/popover/style/css'
+import 'element-plus/es/components/row/style/css'
+import 'element-plus/es/components/slider/style/css'
+import 'element-plus/es/components/switch/style/css'
+import 'element-plus/es/components/tag/style/css'
 
-Vue.use(Alert)
-Vue.use(Badge)
-Vue.use(Button)
-Vue.use(ButtonGroup)
-Vue.use(Card)
-Vue.use(Col)
-Vue.use(Dialog)
-Vue.use(Divider)
-Vue.use(Dropdown)
-Vue.use(DropdownItem)
-Vue.use(DropdownMenu)
-Vue.use(Icon)
-Vue.use(Link)
-Vue.use(Popover)
-Vue.use(Row)
-Vue.use(Slider)
-Vue.use(Switch)
-Vue.use(Tag)
-Vue.use(Tooltip)
+export default function installElement(app) {
+    const components = [
+        ElAlert, ElBadge, ElButton, ElCard, ElCol, ElDialog,
+        ElDivider, ElDropdown, ElLink,
+        ElPopover, ElRow, ElSlider, ElSwitch, ElTag
+    ]
+    components.forEach(component => app.use(component))
+}

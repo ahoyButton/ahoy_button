@@ -1,12 +1,12 @@
 <template>
-  <div id="app">
+  <router-view v-slot="{ Component }">
       <transition name="switch-page"
                   enter-active-class="animate__animated animate__zoomIn">
           <keep-alive>
-            <router-view></router-view>
+              <component :is="Component" />
           </keep-alive>
       </transition>
-  </div>
+  </router-view>
 </template>
 
 <script>
@@ -32,7 +32,7 @@ export default {
 </script>
 
 <style lang="scss">
-    @import "styles/mixins";
+    @use "styles/mixins" as *;
 
     html,body,#app {
         @include fullSize;

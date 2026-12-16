@@ -8,14 +8,12 @@
             <span>{{$t('footer.license')}}</span>
             <br>
             <el-row style="margin: 10px 0">
-                <el-col :span="10">
-                <span>{{$t('footer.followUs')}}</span>
-                    <el-link icon="iconfont el-icon-abgithub"
-                             :href="PROJECT_REPO_URL">
+                <el-col :span="24">
+                    <span>{{$t('footer.followUs')}}</span>
+                    <el-link :href="PROJECT_REPO_URL" aria-label="GitHub">
+                        <i class="iconfont el-icon-abgithub" aria-hidden="true"></i>
                     </el-link>
-                    <gh-btns-fork slug="ahoyButton/ahoy_button" show-count></gh-btns-fork>
-                    <gh-btns-star slug="ahoyButton/ahoy_button" show-count></gh-btns-star>
-                    <gh-btns-follow user="ahoyButton" show-count></gh-btns-follow>
+                    <GithubButtons />
                 </el-col>
             </el-row>
         </div>
@@ -25,10 +23,14 @@
 <script>
     import ContributorInfoMixin from '@/mixins/contributor-info'
     import {PROJECT_REPO_URL} from '@/utils/urls'
+    import GithubButtons from '../GithubButtons.vue'
 
     export default {
         name: "Footer",
         mixins: [ContributorInfoMixin],
+        components: {
+            GithubButtons
+        },
         data() {
             return {
                 PROJECT_REPO_URL
@@ -38,7 +40,7 @@
 </script>
 
 <style lang="scss" scoped>
-@import '../../styles/variables';
+@use '../../styles/variables' as *;
 
 .footer-container {
     margin: 30px 50px;

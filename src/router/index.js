@@ -1,51 +1,41 @@
-import Vue from 'vue'
-import VueRouter from 'vue-router'
+import { createRouter, createWebHashHistory } from 'vue-router'
 
-Vue.use(VueRouter)
-
-  const routes = [
+const routes = [
     {
-      path: '/',
-      name: 'Index',
-      component: () => import('../views/Index'),
-      meta: {
-        keepAlive: true
-      }
+        path: '/',
+        name: 'Index',
+        component: () => import('../views/Index'),
+        meta: { keepAlive: true }
     },
     {
-      path: '/pc',
-      name: 'pc',
-      component: () => import('../components/pc/PCApp')
+        path: '/pc',
+        name: 'pc',
+        component: () => import('../components/pc/PCApp')
     },
     {
-      path: '/mobile',
-      name: 'mobile',
-      component: () => import('../components/mobile/MobileApp'),
-      children: [
-        {
-          path: 'main',
-          component: () => import('../components/mobile/Buttons'),
-          mate: {
-            keepAlive: true
-          }
-        },
-        {
-          path: 'playlist',
-          component: () => import('../components/mobile/PlayList'),
-          mate: {
-            keepAlive: true
-          }
-        },
-        {
-          path: 'aboutUs',
-          component: () => import('../components/mobile/AboutUs')
-        }
-      ]
+        path: '/mobile',
+        name: 'mobile',
+        component: () => import('../components/mobile/MobileApp'),
+        children: [
+            {
+                path: 'main',
+                component: () => import('../components/mobile/Buttons'),
+                meta: { keepAlive: true }
+            },
+            {
+                path: 'playlist',
+                component: () => import('../components/mobile/PlayList'),
+                meta: { keepAlive: true }
+            },
+            {
+                path: 'aboutUs',
+                component: () => import('../components/mobile/AboutUs')
+            }
+        ]
     }
 ]
 
-const router = new VueRouter({
-  routes
+export default createRouter({
+    history: createWebHashHistory(),
+    routes
 })
-
-export default router

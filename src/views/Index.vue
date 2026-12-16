@@ -1,94 +1,77 @@
 <template>
     <div id="start-page">
-        <nut-row>
-            <nut-col :span="24" style="text-align: center">
-                <span class="main-title">{{$t('buttons.mainTitle')}}</span>
-                <br>
-                <div class="git-btn-group">
-                    <gh-btns-fork slug="ahoyButton/ahoy_button" show-count></gh-btns-fork>
-                    <gh-btns-star slug="ahoyButton/ahoy_button" show-count></gh-btns-star>
-                    <gh-btns-follow user="ahoyButton" show-count></gh-btns-follow>
-                </div>
-                <nut-buttongroup style="word-break: keep-all">
-                    <nut-button @click="toPCApp"
-                                type="light"
-                                style="background-color: #eecbb8">
-                        PC
-                    </nut-button>
-                    <nut-button type="light"
-                                @click="toMobileApp">
-                        Mobile
-                    </nut-button>
-                </nut-buttongroup>
-            </nut-col>
-        </nut-row>
+        <div class="start-panel">
+            <span class="main-title">{{$t('buttons.mainTitle')}}</span>
+            <div class="git-btn-group">
+                <GithubButtons />
+            </div>
+            <div class="device-buttons">
+                <nut-button shape="square" style="background-color: #eecbb8"
+                            @click="openPage('/pc')">PC</nut-button>
+                <nut-button shape="square" @click="openPage('/mobile/main')">Mobile</nut-button>
+            </div>
+        </div>
     </div>
 </template>
 
 <script>
-    import {isMobile} from '@/utils/utils'
+import GithubButtons from '@/components/GithubButtons.vue'
+import { isMobile } from '@/utils/utils'
 
-    export default {
-        name: "Index",
-        data() {
-            return {
-                clicked: false
-            }
-        },
-        mounted() {
-            if (this.clicked) {
-                return
-            }
-
-            setTimeout(() => {
-                if (this.clicked) {
-                    return
-                }
-                if (isMobile()) {
-                    this.toMobileApp()
-                    return
-                }
-                this.toPCApp()
-            }, 3000)
-        },
-        methods: {
-            toPCApp() {
-                this.$router.push('/pc')
-                this.clicked = true
-            },
-            toMobileApp() {
-                this.$router.push('/mobile/main')
-                this.clicked = true
-            }
+export default {
+    name: 'Index',
+    components: { GithubButtons },
+    mounted() {
+        this.redirectTimer = setTimeout(() => {
+            this.openPage(isMobile() ? '/mobile/main' : '/pc')
+        }, 3000)
+    },
+    deactivated() {
+        clearTimeout(this.redirectTimer)
+    },
+    methods: {
+        openPage(path) {
+            clearTimeout(this.redirectTimer)
+            this.$router.push(path)
         }
     }
+}
 </script>
 
 <style lang="scss" scoped>
-    @import '../styles/variables';
-    @import '../styles/mixins';
+@use '../styles/variables' as *;
 
-    html {
-        @include fullSize;
-    }
+#start-page {
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: $ahoy-primary-color;
+}
 
-    #start-page {
-        height: 100%;
-        width: 100%;
-        display: flex;
-        margin: 0;
-        justify-content: center;
-        align-items: center;
-        background-color: $ahoy-primary-color;
-    }
+.start-panel {
+    text-align: center;
+    max-width: 100%;
+}
 
-    .main-title {
-        font-size: 3rem;
-        margin-bottom: 1rem;
-        color: $ahoy-text-color;
-    }
+.main-title {
+    font-size: 3rem;
+    color: $ahoy-text-color;
+}
 
-    .git-btn-group {
-        margin-bottom: 3rem;
+.git-btn-group {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.device-buttons {
+    display: flex;
+    word-break: keep-all;
+
+    .nut-button {
+        flex: 1;
     }
+}
 </style>
