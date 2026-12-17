@@ -80,13 +80,10 @@
 
 <script>
     import { ElNotification } from 'element-plus'
-    import {mapState} from 'vuex'
+    import {useButtonStore} from '@/store/buttons'
+    import {usePlaybackStore} from '@/store/playback'
     import {Player} from '@/utils/player'
     import PlayList from './PlayList'
-    import {
-        ADD_ORDER,
-        OPEN_PLAY_LIST_DIALOG
-    } from '@/store/mutation-types'
     import {AUDIO_PREFIX} from "@/utils/constants"
     import {randomInt, doConfetti} from '@/utils/utils'
 
@@ -136,7 +133,7 @@
             },
             async play(item) {
                 if (this.isOrdered) {
-                    this.$store.commit(ADD_ORDER, item)
+                    usePlaybackStore().addToPlayList(item)
                 }
                 const player = new Player(AUDIO_PREFIX, this.volume)
                 try {
@@ -152,14 +149,16 @@
                 this.volume = this.volume ? 0 : 100
             },
             showPlayList() {
-                this.$store.commit(OPEN_PLAY_LIST_DIALOG)
+                usePlaybackStore().openPlayListDialog()
             }
         },
         computed: {
-            ...mapState([
-                'btnGroups',
-                'egg'
-            ]),
+            btnGroups() {
+                return useButtonStore().btnGroups
+            },
+            egg() {
+                return useButtonStore().egg
+            },
             soundIconClass() {
                 return {
                     'el-icon-absound-filling': this.volume,
@@ -167,7 +166,7 @@
                 }
             },
             playListLength() {
-                return this.$store.state.playList.length
+                return usePlaybackStore().playList.length
             }
         },
     }

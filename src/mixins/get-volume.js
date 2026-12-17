@@ -1,13 +1,13 @@
-import {MODIFY_VOLUME} from '@/store/mutation-types'
+import {usePlaybackStore} from '@/store/playback'
 
 export default {
     computed: {
         volume: {
             get: function () {
-                return this.$store.state.volume
+                return usePlaybackStore().volume
             },
             set: function (value) {
-                this.$store.commit(MODIFY_VOLUME, value)
+                usePlaybackStore().setVolume(value)
             }
         }
     }

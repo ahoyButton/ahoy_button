@@ -5,12 +5,12 @@ import './plugins/dayjs'
 import './assets/iconfont/iconfont.css'
 import 'animate.css'
 import App from './App.vue'
-import store from './store'
+import pinia from './store'
 import i18n from './i18n'
 import router from './router'
 
 createApp(App)
-    .use(store)
+    .use(pinia)
     .use(i18n)
     .use(router)
     .use(installElement)

@@ -1,8 +1,6 @@
-import { createStore } from 'vuex'
-import state from './state'
-import mutations from './mutation'
+import { createPinia } from 'pinia'
 
-export default createStore({
-    state,
-    mutations
-})
+export { useButtonStore } from './buttons'
+export { usePlaybackStore } from './playback'
+
+export default createPinia()

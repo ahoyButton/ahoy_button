@@ -35,14 +35,16 @@
 </template>
 
 <script>
-    import {mapState} from 'vuex'
+    import {useButtonStore} from '@/store/buttons'
+    import {usePlaybackStore} from '@/store/playback'
     import {Player} from '@/utils/player'
-    import {ADD_ORDER} from '@/store/mutation-types'
     import {AUDIO_PREFIX} from '@/utils/constants'
     import {showToast} from '@nutui/nutui'
+    import GetVolumeMixin from '@/mixins/get-volume'
 
     export default {
         name: "Buttons",
+        mixins: [GetVolumeMixin],
         data() {
             return {
                 isListMode: false,
@@ -53,16 +55,17 @@
             lang() {
                 return this.$i18n.locale
             },
-            ...mapState([
-                'btnGroups',
-                'egg',
-                'volume'
-            ])
+            btnGroups() {
+                return useButtonStore().btnGroups
+            },
+            egg() {
+                return useButtonStore().egg
+            }
         },
         methods: {
             async play(item) {
                 if (this.isListMode) {
-                    this.$store.commit(ADD_ORDER, item)
+                    usePlaybackStore().addToPlayList(item)
                 }
                 const player = new Player(this.sourcePrefix, this.volume)
                 try {

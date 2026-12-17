@@ -13,7 +13,7 @@
 </template>
 
 <script>
-    import {REMOVE_ORDER_BY_PATH} from '@/store/mutation-types'
+    import {usePlaybackStore} from '@/store/playback'
     import TouchEventMixin from '@/mixins/touch-event'
 
     export default {
@@ -53,7 +53,7 @@
             },
             delItem(path) {
                 this.hideDelete()
-                this.$store.commit(REMOVE_ORDER_BY_PATH, path)
+                usePlaybackStore().removeFromPlayListByPath(path)
             },
             clearTimeoutId() {
                 if (this.timeoutId !== null) {

@@ -1,6 +1,6 @@
-import {CLEAN_ALL_ITEMS} from '@/store/mutation-types'
 import {AUDIO_PREFIX} from '@/utils/constants'
 import {Player} from '@/utils/player'
+import {usePlaybackStore} from '@/store/playback'
 
 export default {
     data() {
@@ -74,12 +74,12 @@ export default {
         },
         handleClean() {
             this.handleStop()
-            this.$store.commit(CLEAN_ALL_ITEMS)
+            usePlaybackStore().clearPlayList()
         }
     },
     computed: {
         listItems() {
-            return this.$store.state.playList
+            return usePlaybackStore().playList
         }
     }
 }

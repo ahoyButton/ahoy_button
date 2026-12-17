@@ -114,6 +114,7 @@
     import GetVolumeMixin from '@/mixins/get-volume'
     import GetLangMixin from '@/mixins/get-lang'
     import TouchEventMixin from '@/mixins/touch-event'
+    import {usePlaybackStore} from '@/store/playback'
     import {YTB_URL, TWT_URL, PROJECT_REPO_URL} from '@/utils/urls'
 
     export default {
@@ -193,7 +194,7 @@
                 return MUTE_ICON_PATH
             },
             playListSize() {
-                return this.$store.state.playList.length
+                return usePlaybackStore().playList.length
             }
         }
     }

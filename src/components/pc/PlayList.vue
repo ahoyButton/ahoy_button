@@ -73,8 +73,8 @@
 </template>
 
 <script>
-import {CLOSE_PLAY_LIST_DIALOG, REMOVE_ORDER} from '@/store/mutation-types'
 import { Close, Delete, SwitchButton, VideoPause, VideoPlay } from '@element-plus/icons-vue'
+import {usePlaybackStore} from '@/store/playback'
 
 import PlayListControlMixin from '@/mixins/play-list-control'
 import GetLangMixin from '@/mixins/get-lang'
@@ -106,7 +106,7 @@ export default {
     },
     methods: {
         handleClose() {
-            this.$store.commit(CLOSE_PLAY_LIST_DIALOG)
+            usePlaybackStore().closePlayListDialog()
         },
         showPlayError(error) {
             this.isError = true
@@ -116,7 +116,7 @@ export default {
             if (index < this.currentIndex) {
                 this.currentIndex -= 1
             }
-            this.$store.commit(REMOVE_ORDER, index)
+            usePlaybackStore().removeFromPlayList(index)
         }
     },
     computed: {
@@ -138,10 +138,10 @@ export default {
             return `${prefix}（${title}）`
         },
         show() {
-            return this.$store.state.showPlayListDialog
+            return usePlaybackStore().showPlayListDialog
         },
         isPlayListEmpty() {
-            return this.$store.state.playList.length === 0
+            return usePlaybackStore().playList.length === 0
         }
     }
 }
