@@ -72,79 +72,69 @@
     </el-dialog>
 </template>
 
-<script>
+<script setup>
+import { computed, onDeactivated, ref } from 'vue'
 import { Close, Delete, SwitchButton, VideoPause, VideoPlay } from '@element-plus/icons-vue'
-import {usePlaybackStore} from '@/store/playback'
+import { usePlaybackStore } from '@/store/playback'
+import { useI18n } from '@/composable/useI18n'
+import { usePlayListControl } from '@/composable/usePlayListControl'
 
-import PlayListControlMixin from '@/mixins/play-list-control'
-import GetLangMixin from '@/mixins/get-lang'
-import GetVolumeMixin from '@/mixins/get-volume'
+const { t, lang } = useI18n()
+const playbackStore = usePlaybackStore()
+const isError = ref(false)
+const errMsg = ref('')
 
-export default {
-    name: 'PlayList',
-    components: {
-        Close,
-        Delete,
-        SwitchButton,
-        VideoPause,
-        VideoPlay
-    },
-    mixins: [
-        PlayListControlMixin,
-        GetLangMixin,
-        GetVolumeMixin
-    ],
-    data() {
-        return {
-            isError: false,
-            errMsg: ''
-        }
-    },
-    deactivated() {
-        // A cached dialog must release its scroll lock when leaving the PC view.
-        if (this.show) this.handleClose()
-    },
-    methods: {
-        handleClose() {
-            usePlaybackStore().closePlayListDialog()
-        },
-        showPlayError(error) {
-            this.isError = true
-            this.errMsg = error.toString()
-        },
-        removeItem(index) {
-            if (index < this.currentIndex) {
-                this.currentIndex -= 1
-            }
-            usePlaybackStore().removeFromPlayList(index)
-        }
-    },
-    computed: {
-        titleInfo() {
-            if (this.isError) {
-                return this.$t('playList.error')
-            }
-            
-            const prefix = this.$t('playList.dialogTitle')
-            const currentTotal = this.$t('playList.currentTotal')
-            const title = currentTotal.replace('%d', this.listItems.length.toString())
-            if (this.isPlaying) {
-                // index在play后被立即+1,无需重复
-                const currentPlayingInfo = this.$t('playList.currentPlayingInfo')
-                const idx = this.currentIndex === 0 ? 1 : this.currentIndex
-                return `${prefix}（${title} - ${currentPlayingInfo.replace('%d', idx.toString())}）`
-            }
-
-            return `${prefix}（${title}）`
-        },
-        show() {
-            return usePlaybackStore().showPlayListDialog
-        },
-        isPlayListEmpty() {
-            return usePlaybackStore().playList.length === 0
-        }
-    }
+function handleClose() {
+    playbackStore.closePlayListDialog()
 }
+
+function showPlayError(error) {
+    isError.value = true
+    errMsg.value = error.toString()
+}
+
+const {
+    currentIndex,
+    isPlaying,
+    listItems,
+    isLoop,
+    startPlay,
+    handlePause,
+    handleStop,
+    handleClean
+} = usePlayListControl({ onPlayError: showPlayError })
+
+function removeItem(index) {
+    if (index < currentIndex.value) {
+        currentIndex.value -= 1
+    }
+    playbackStore.removeFromPlayList(index)
+}
+
+const titleInfo = computed(() => {
+    if (isError.value) {
+        return t('playList.error')
+    }
+
+    const prefix = t('playList.dialogTitle')
+    const currentTotal = t('playList.currentTotal')
+    const title = currentTotal.replace('%d', listItems.value.length.toString())
+    if (isPlaying.value) {
+        // index在play后被立即+1,无需重复
+        const currentPlayingInfo = t('playList.currentPlayingInfo')
+        const idx = currentIndex.value === 0 ? 1 : currentIndex.value
+        return `${prefix}（${title} - ${currentPlayingInfo.replace('%d', idx.toString())}）`
+    }
+
+    return `${prefix}（${title}）`
+})
+const show = computed(() => playbackStore.showPlayListDialog)
+const isPlayListEmpty = computed(() => playbackStore.playList.length === 0)
+
+onDeactivated(() => {
+    // A cached dialog must release its scroll lock when leaving the PC view.
+    if (show.value) handleClose()
+})
 </script>
 
 <style lang="scss" scoped>

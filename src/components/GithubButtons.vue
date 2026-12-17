@@ -22,47 +22,10 @@
     </div>
 </template>
 
-<script>
-import { reactive } from 'vue'
-import { PROJECT_REPO_URL } from '@/utils/urls'
+<script setup>
+import { useGithubCounts } from '@/composable/useGithubCounts'
 
-const repo = PROJECT_REPO_URL.replace(/\/$/, '')
-const slug = new URL(repo).pathname.slice(1)
-const owner = slug.split('/')[0]
-const profile = `https://github.com/${owner}`
-const buttons = [
-    { label: 'Fork', href: `${repo}/fork`, field: 'forks_count', countUrl: `${repo}/network` },
-    { label: 'Star', href: repo, field: 'stargazers_count', countUrl: `${repo}/stargazers` },
-    { label: 'Follow', href: profile, field: 'followers', countUrl: `${profile}/followers` }
-]
-
-// The landing page and the desktop footer share the same counters.
-const counts = reactive({})
-let requested = false
-
-async function loadCounts(path, fields) {
-    try {
-        const response = await fetch(`https://api.github.com/${path}`)
-        if (!response.ok) return
-        const data = await response.json()
-        for (const field of fields) {
-            if (Number.isInteger(data[field])) counts[field] = data[field]
-        }
-    } catch {
-        // Links remain available even when GitHub is unreachable.
-    }
-}
-
-export default {
-    name: 'GithubButtons',
-    data: () => ({ buttons, counts }),
-    mounted() {
-        if (requested) return
-        requested = true
-        loadCounts(`repos/${slug}`, ['forks_count', 'stargazers_count'])
-        loadCounts(`users/${owner}`, ['followers'])
-    }
-}
+const { buttons, counts } = useGithubCounts()
 </script>
 
 <style scoped>

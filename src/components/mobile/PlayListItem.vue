@@ -1,9 +1,9 @@
 <template>
     <div v-touch:swipeleft="showDelete" v-touch:swiperight="hideDelete">
-        <nut-cell center :title="title" class="play-item">
+        <nut-cell center :title="props.title" class="play-item">
             <template #link>
                 <transition name="slip-delete">
-                    <nut-button v-if="showIcon" class="slider" type="primary" @click="delItem(path)">
+                    <nut-button v-if="showIcon" class="slider" type="primary" @click="delItem(props.path)">
                         {{$t('playList.delete')}}
                     </nut-button>
                 </transition>
@@ -12,57 +12,51 @@
     </div>
 </template>
 
-<script>
-    import {usePlaybackStore} from '@/store/playback'
-    import TouchEventMixin from '@/mixins/touch-event'
+<script setup>
+import { onBeforeUnmount, onDeactivated, ref } from 'vue'
+import { usePlaybackStore } from '@/store/playback'
+import vTouch from '@/directives/touch'
 
-    export default {
-        name: "PlayListItem",
-        mixins: [TouchEventMixin],
-        props: {
-            title: {
-                type: String,
-                required: true
-            },
-            path: {
-                type: String,
-                required: true
-            }
-        },
-        data() {
-            return {
-                showIcon: false,
-                timeoutId: null
-            }
-        },
-        beforeUnmount() {
-            this.clearTimeoutId()
-        },
-        deactivated() {
-            this.hideDelete()
-        },
-        methods: {
-            showDelete() {
-                this.clearTimeoutId()
-                this.showIcon = true
-                this.timeoutId = setTimeout(this.hideDelete, 3000)
-            },
-            hideDelete() {
-                this.clearTimeoutId()
-                this.showIcon = false
-            },
-            delItem(path) {
-                this.hideDelete()
-                usePlaybackStore().removeFromPlayListByPath(path)
-            },
-            clearTimeoutId() {
-                if (this.timeoutId !== null) {
-                    clearTimeout(this.timeoutId)
-                    this.timeoutId = null
-                }
-            }
-        }
+const props = defineProps({
+    title: {
+        type: String,
+        required: true
+    },
+    path: {
+        type: String,
+        required: true
     }
+})
+
+const playbackStore = usePlaybackStore()
+const showIcon = ref(false)
+const timeoutId = ref(null)
+
+function clearTimeoutId() {
+    if (timeoutId.value !== null) {
+        clearTimeout(timeoutId.value)
+        timeoutId.value = null
+    }
+}
+
+function showDelete() {
+    clearTimeoutId()
+    showIcon.value = true
+    timeoutId.value = setTimeout(hideDelete, 3000)
+}
+
+function hideDelete() {
+    clearTimeoutId()
+    showIcon.value = false
+}
+
+function delItem(path) {
+    hideDelete()
+    playbackStore.removeFromPlayListByPath(path)
+}
+
+onBeforeUnmount(clearTimeoutId)
+onDeactivated(hideDelete)
 </script>
 
 <style lang="scss" scoped>

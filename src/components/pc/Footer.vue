@@ -20,23 +20,12 @@
     </el-card>
 </template>
 
-<script>
-    import ContributorInfoMixin from '@/mixins/contributor-info'
-    import {PROJECT_REPO_URL} from '@/utils/urls'
-    import GithubButtons from '../GithubButtons.vue'
+<script setup>
+import { useContributorInfo } from '@/composable/useContributorInfo'
+import { PROJECT_REPO_URL } from '@/utils/urls'
+import GithubButtons from '../GithubButtons.vue'
 
-    export default {
-        name: "Footer",
-        mixins: [ContributorInfoMixin],
-        components: {
-            GithubButtons
-        },
-        data() {
-            return {
-                PROJECT_REPO_URL
-            }
-        }
-    }
+const { authorMessage, contributorMessage } = useContributorInfo()
 </script>
 
 <style lang="scss" scoped>

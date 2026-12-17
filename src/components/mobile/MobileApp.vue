@@ -85,7 +85,7 @@
         <transition enter-active-class="animate__animated animate__fadeInUp"
                     leave-active-class="animate__animated animate__fadeOutDown">
             <nut-tabbar v-show="showTabBar" class="mobile-tabbar"
-                        :model-value="$route.path"
+                        :model-value="route.path"
                         active-color="#f0250f"
                         unactive-color="#848484"
                         @tab-switch="handleSwitch">
@@ -104,100 +104,85 @@
     </div>
 </template>
 
-<script>
-    import {
-        FILLING_ICON_PATH,
-        languages,
-        MUTE_ICON_PATH,
-        tabList
-    } from '@/utils/constants'
-    import GetVolumeMixin from '@/mixins/get-volume'
-    import GetLangMixin from '@/mixins/get-lang'
-    import TouchEventMixin from '@/mixins/touch-event'
-    import {usePlaybackStore} from '@/store/playback'
-    import {YTB_URL, TWT_URL, PROJECT_REPO_URL} from '@/utils/urls'
+<script setup>
+import { computed, onBeforeUnmount, onDeactivated, ref } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import {
+    FILLING_ICON_PATH,
+    languages,
+    MUTE_ICON_PATH,
+    tabList
+} from '@/utils/constants'
+import { useVolume } from '@/composable/useVolume'
+import { useI18n } from '@/composable/useI18n'
+import { usePlaybackStore } from '@/store/playback'
+import { YTB_URL, TWT_URL, PROJECT_REPO_URL } from '@/utils/urls'
+import vTouch from '@/directives/touch'
 
-    export default {
-        name: "MobileApp",
-        mixins: [
-            GetVolumeMixin,
-            GetLangMixin,
-            TouchEventMixin
-        ],
-        data() {
-            return {
-                showSettings: false,
-                languages,
-                showLangSwitchMenu: false,
-                tabList,
-                showTabBar: false,
-                timeoutHandle: null,
-                YTB_URL,
-                TWT_URL,
-                PROJECT_REPO_URL
-            }
-        },
-        deactivated() {
-            this.closeTab()
-            this.showSettings = false
-            this.showLangSwitchMenu = false
-        },
-        beforeUnmount() {
-            this.clearTimeoutHandle()
-        },
-        methods: {
-            back() {
-                this.$router.back()
-            },
-            see(src, target = '_blank') {
-                window.open(src, target)
-            },
-            switchLang(item) {
-                this.$i18n.locale = item.value
-            },
-            setMute() {
-                this.volume = this.volume ? 0 : 100
-            },
-            handleSwitch() {
-                this.clearTimeoutHandle()
-                this.timeoutHandle = setTimeout(() => {
-                    this.showTabBar = false
-                }, 100)
-            },
-            showTab() {
-                this.clearTimeoutHandle()
-                this.showTabBar = true
-                this.timeoutHandle = setTimeout(() => {
-                    this.showTabBar = false
-                }, 5000)
-            },
-            closeTab() {
-                this.clearTimeoutHandle()
-                this.showTabBar = false
-            },
-            clearTimeoutHandle() {
-                if (this.timeoutHandle !== null) {
-                    clearTimeout(this.timeoutHandle)
-                    this.timeoutHandle = null
-                }
-            }
-        },
-        computed: {
-            currentLang() {
-                return languages.find(item => item.value === this.lang)?.title
-            },
-            soundControlIcon() {
-                if (this.volume) {
-                    return FILLING_ICON_PATH
-                }
+const router = useRouter()
+const route = useRoute()
+const { lang, locale } = useI18n()
+const { volume } = useVolume()
+const playbackStore = usePlaybackStore()
+const showSettings = ref(false)
+const showLangSwitchMenu = ref(false)
+const showTabBar = ref(false)
+const timeoutHandle = ref(null)
 
-                return MUTE_ICON_PATH
-            },
-            playListSize() {
-                return usePlaybackStore().playList.length
-            }
-        }
+const currentLang = computed(() => languages.find(item => item.value === lang.value)?.title)
+const soundControlIcon = computed(() => volume.value ? FILLING_ICON_PATH : MUTE_ICON_PATH)
+const playListSize = computed(() => playbackStore.playList.length)
+
+function back() {
+    router.back()
+}
+
+function see(src, target = '_blank') {
+    window.open(src, target)
+}
+
+function switchLang(item) {
+    locale.value = item.value
+}
+
+function setMute() {
+    volume.value = volume.value ? 0 : 100
+}
+
+function handleSwitch() {
+    clearTimeoutHandle()
+    timeoutHandle.value = setTimeout(() => {
+        showTabBar.value = false
+    }, 100)
+}
+
+function showTab() {
+    clearTimeoutHandle()
+    showTabBar.value = true
+    timeoutHandle.value = setTimeout(() => {
+        showTabBar.value = false
+    }, 5000)
+}
+
+function closeTab() {
+    clearTimeoutHandle()
+    showTabBar.value = false
+}
+
+function clearTimeoutHandle() {
+    if (timeoutHandle.value !== null) {
+        clearTimeout(timeoutHandle.value)
+        timeoutHandle.value = null
     }
+}
+
+onDeactivated(() => {
+    closeTab()
+    showSettings.value = false
+    showLangSwitchMenu.value = false
+})
+
+onBeforeUnmount(clearTimeoutHandle)
 </script>
 
 <style lang="scss" scoped>

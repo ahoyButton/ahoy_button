@@ -34,48 +34,36 @@
     </div>
 </template>
 
-<script>
-    import {useButtonStore} from '@/store/buttons'
-    import {usePlaybackStore} from '@/store/playback'
-    import {Player} from '@/utils/player'
-    import {AUDIO_PREFIX} from '@/utils/constants'
-    import {showToast} from '@nutui/nutui'
-    import GetVolumeMixin from '@/mixins/get-volume'
+<script setup>
+import { ref } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useButtonStore } from '@/store/buttons'
+import { usePlaybackStore } from '@/store/playback'
+import { Player } from '@/utils/player'
+import { AUDIO_PREFIX } from '@/utils/constants'
+import { showToast } from '@nutui/nutui'
+import { useI18n } from '@/composable/useI18n'
+import { useVolume } from '@/composable/useVolume'
 
-    export default {
-        name: "Buttons",
-        mixins: [GetVolumeMixin],
-        data() {
-            return {
-                isListMode: false,
-                sourcePrefix: AUDIO_PREFIX
-            }
-        },
-        computed: {
-            lang() {
-                return this.$i18n.locale
-            },
-            btnGroups() {
-                return useButtonStore().btnGroups
-            },
-            egg() {
-                return useButtonStore().egg
-            }
-        },
-        methods: {
-            async play(item) {
-                if (this.isListMode) {
-                    usePlaybackStore().addToPlayList(item)
-                }
-                const player = new Player(this.sourcePrefix, this.volume)
-                try {
-                    await player.play(item.path)
-                } catch {
-                    showToast.fail(this.$t('playList.error'))
-                }
-            }
-        }
+const { t, lang } = useI18n()
+const { volume } = useVolume()
+const buttonStore = useButtonStore()
+const playbackStore = usePlaybackStore()
+const { btnGroups } = storeToRefs(buttonStore)
+const isListMode = ref(false)
+const sourcePrefix = AUDIO_PREFIX
+
+async function play(item) {
+    if (isListMode.value) {
+        playbackStore.addToPlayList(item)
     }
+    const player = new Player(sourcePrefix, volume.value)
+    try {
+        await player.play(item.path)
+    } catch {
+        showToast.fail(t('playList.error'))
+    }
+}
 </script>
 
 <style lang="scss" scoped>

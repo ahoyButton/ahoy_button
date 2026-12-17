@@ -9,26 +9,24 @@
   </router-view>
 </template>
 
-<script>
-export default {
-    name: 'app',
-    created() {
-        this.$i18n.locale = this.getUserLang()
-    },
-    methods: {
-        getUserLang() {
-            const lang = navigator.language.toLowerCase().substr(0, 2)
-            switch (lang) {
-            case 'zh':
-                return 'zh_CN'
-            case 'ja':
-                return 'ja_JP'
-            default:
-                return 'en'
-            }
-        }
+<script setup>
+import { useI18n } from '@/composable/useI18n'
+
+const { locale } = useI18n()
+
+function getUserLang() {
+    const lang = navigator.language.toLowerCase().substr(0, 2)
+    switch (lang) {
+    case 'zh':
+        return 'zh_CN'
+    case 'ja':
+        return 'ja_JP'
+    default:
+        return 'en'
     }
 }
+
+locale.value = getUserLang()
 </script>
 
 <style lang="scss">

@@ -74,102 +74,89 @@
             </div>
         </transition>
 
-        <play-list></play-list>
+        <PlayList></PlayList>
     </div>
 </template>
 
-<script>
-    import { ElNotification } from 'element-plus'
-    import {useButtonStore} from '@/store/buttons'
-    import {usePlaybackStore} from '@/store/playback'
-    import {Player} from '@/utils/player'
-    import PlayList from './PlayList'
-    import {AUDIO_PREFIX} from "@/utils/constants"
-    import {randomInt, doConfetti} from '@/utils/utils'
+<script setup>
+import { computed, ref } from 'vue'
+import { storeToRefs } from 'pinia'
+import { ElNotification } from 'element-plus'
+import { useButtonStore } from '@/store/buttons'
+import { usePlaybackStore } from '@/store/playback'
+import { Player } from '@/utils/player'
+import PlayList from './PlayList'
+import { AUDIO_PREFIX } from '@/utils/constants'
+import { randomInt, doConfetti } from '@/utils/utils'
+import { useI18n } from '@/composable/useI18n'
+import { useVolume } from '@/composable/useVolume'
 
-    import GetLangMixin from '@/mixins/get-lang'
-    import GetVolumeMixin from '@/mixins/get-volume'
+const { t, lang } = useI18n()
+const { volume } = useVolume()
+const buttonStore = useButtonStore()
+const playbackStore = usePlaybackStore()
+const { btnGroups, egg } = storeToRefs(buttonStore)
+const { playList } = storeToRefs(playbackStore)
+const isOrdered = ref(false)
+const showEgg = ref(false)
+const clickCount = ref(0)
+const eggTrigger = randomInt(3, 6)
+const rainbowText = ref(false)
+const mainTitle = ref(null)
 
-    export default {
-        name: "Buttons",
-        mixins: [
-            GetLangMixin,
-            GetVolumeMixin
-        ],
-        components: {
-            PlayList
-        },
-        data() {
-            return {
-                isOrdered: false,
-                showEgg: false,
-                clickCount: 0,
-                eggTrigger: randomInt(3, 6),
-                rainbowText: false
-            }
-        },
-        methods: {
-            easterEgg() {
-                if (!process.env.VUE_APP_BUTTONS_EASTER_EGG) {
-                    return
-                }
+const soundIconClass = computed(() => ({
+    'el-icon-absound-filling': volume.value,
+    'el-icon-absound-Mute': !volume.value
+}))
+const playListLength = computed(() => playList.value.length)
 
-                if (this.showEgg) {
-                    this.rainbowText = false
-                    this.showEgg = false
-                    this.clickCount = 0
-                    return
-                }
-
-                if (++this.clickCount === this.eggTrigger) {
-                    this.rainbowText = true
-                    this.showEgg = true
-                    doConfetti(this.$refs.mainTitle, 500)
-                }
-            },
-            onClick(event, item) {
-              doConfetti(event.target)
-              this.play(item)
-            },
-            async play(item) {
-                if (this.isOrdered) {
-                    usePlaybackStore().addToPlayList(item)
-                }
-                const player = new Player(AUDIO_PREFIX, this.volume)
-                try {
-                    await player.play(item.path)
-                } catch (e) {
-                    ElNotification.error({
-                        "title": this.$t('playList.error'),
-                        "message": e.toString()
-                    })
-                }
-            },
-            soundSwitch() {
-                this.volume = this.volume ? 0 : 100
-            },
-            showPlayList() {
-                usePlaybackStore().openPlayListDialog()
-            }
-        },
-        computed: {
-            btnGroups() {
-                return useButtonStore().btnGroups
-            },
-            egg() {
-                return useButtonStore().egg
-            },
-            soundIconClass() {
-                return {
-                    'el-icon-absound-filling': this.volume,
-                    'el-icon-absound-Mute': !this.volume
-                }
-            },
-            playListLength() {
-                return usePlaybackStore().playList.length
-            }
-        },
+function easterEgg() {
+    if (!process.env.VUE_APP_BUTTONS_EASTER_EGG) {
+        return
     }
+
+    if (showEgg.value) {
+        rainbowText.value = false
+        showEgg.value = false
+        clickCount.value = 0
+        return
+    }
+
+    clickCount.value++
+    if (clickCount.value === eggTrigger) {
+        rainbowText.value = true
+        showEgg.value = true
+        doConfetti(mainTitle.value, 500)
+    }
+}
+
+function onClick(event, item) {
+    doConfetti(event.target)
+    play(item)
+}
+
+async function play(item) {
+    if (isOrdered.value) {
+        playbackStore.addToPlayList(item)
+    }
+    const player = new Player(AUDIO_PREFIX, volume.value)
+    try {
+        await player.play(item.path)
+    } catch (error) {
+        ElNotification.error({
+            title: t('playList.error'),
+            message: error.toString()
+        })
+    }
+}
+
+function soundSwitch() {
+    volume.value = volume.value ? 0 : 100
+}
+
+function showPlayList() {
+    playbackStore.openPlayListDialog()
+}
 </script>
 
 <style lang="scss" scoped>

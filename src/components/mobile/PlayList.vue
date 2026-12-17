@@ -52,29 +52,26 @@
     </div>
 </template>
 
-<script>
-    import PlayListItem from './PlayListItem'
-    import PlayListControlMixin from '@/mixins/play-list-control'
-    import GetVolumeMixin from '@/mixins/get-volume'
-    import GetLangMixin from '@/mixins/get-lang'
-    import {showToast} from '@nutui/nutui'
+<script setup>
+import { showToast } from '@nutui/nutui'
+import PlayListItem from './PlayListItem'
+import { useI18n } from '@/composable/useI18n'
+import { usePlayListControl } from '@/composable/usePlayListControl'
 
-    export default {
-        name: "PlayList",
-        mixins: [
-            PlayListControlMixin,
-            GetVolumeMixin,
-            GetLangMixin
-        ],
-        components: {
-            PlayListItem
-        },
-        methods: {
-            showPlayError() {
-                showToast.fail(this.$t('playList.error'))
-            }
-        }
-    }
+const { t, lang } = useI18n()
+
+function showPlayError() {
+    showToast.fail(t('playList.error'))
+}
+
+const {
+    listItems,
+    isLoop,
+    startPlay,
+    handlePause,
+    handleStop,
+    handleClean
+} = usePlayListControl({ onPlayError: showPlayError })
 </script>
 
 <style lang="scss" scoped>

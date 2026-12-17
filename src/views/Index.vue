@@ -14,28 +14,29 @@
     </div>
 </template>
 
-<script>
+<script setup>
+import { onDeactivated, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import GithubButtons from '@/components/GithubButtons.vue'
 import { isMobile } from '@/utils/utils'
 
-export default {
-    name: 'Index',
-    components: { GithubButtons },
-    mounted() {
-        this.redirectTimer = setTimeout(() => {
-            this.openPage(isMobile() ? '/mobile/main' : '/pc')
-        }, 3000)
-    },
-    deactivated() {
-        clearTimeout(this.redirectTimer)
-    },
-    methods: {
-        openPage(path) {
-            clearTimeout(this.redirectTimer)
-            this.$router.push(path)
-        }
-    }
+const router = useRouter()
+let redirectTimer = null
+
+function openPage(path) {
+    clearTimeout(redirectTimer)
+    router.push(path)
 }
+
+onMounted(() => {
+    redirectTimer = setTimeout(() => {
+        openPage(isMobile() ? '/mobile/main' : '/pc')
+    }, 3000)
+})
+
+onDeactivated(() => {
+    clearTimeout(redirectTimer)
+})
 </script>
 
 <style lang="scss" scoped>

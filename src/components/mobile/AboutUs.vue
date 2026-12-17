@@ -11,13 +11,10 @@
     </div>
 </template>
 
-<script>
-    import ContributorInfoMixin from '@/mixins/contributor-info'
+<script setup>
+import { useContributorInfo } from '@/composable/useContributorInfo'
 
-    export default {
-        name: "AboutUs",
-        mixins: [ContributorInfoMixin]
-    }
+const { authorMessage, contributorMessage } = useContributorInfo()
 </script>
 
 <style lang="scss" scoped>

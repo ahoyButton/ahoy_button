@@ -48,29 +48,20 @@
     </el-card>
 </template>
 
-<script>
-    import {languages} from '@/utils/constants'
-    import {YTB_URL, TWT_URL, PROJECT_REPO_URL} from '@/utils/urls'
+<script setup>
+import { languages } from '@/utils/constants'
+import { YTB_URL, TWT_URL, PROJECT_REPO_URL } from '@/utils/urls'
+import { useI18n } from '@/composable/useI18n'
 
-    export default {
-        name: "Header",
-        data() {
-            return {
-                languages,
-                YTB_URL,
-                TWT_URL,
-                PROJECT_REPO_URL
-            }
-        },
-        methods: {
-            see(url, target = '_blank') {
-                window.open(url, target)
-            },
-            changeLang(lang) {
-                this.$i18n.locale = lang
-            }
-        }
-    }
+const { locale } = useI18n()
+
+function see(url, target = '_blank') {
+    window.open(url, target)
+}
+
+function changeLang(lang) {
+    locale.value = lang
+}
 </script>
 
 <style lang="scss" scoped>

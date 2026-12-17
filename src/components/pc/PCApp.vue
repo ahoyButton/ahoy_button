@@ -13,55 +13,46 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { onActivated, onDeactivated, ref } from 'vue'
 import ButtonsPanel from './Buttons'
 import FooterBar from './Footer'
 import HeaderBar from './Header'
 import { Top } from '@element-plus/icons-vue'
 
-export default {
-  name: 'pc-app',
-  components: {
-    ButtonsPanel,
-    HeaderBar,
-    FooterBar,
-    Top,
-  },
-  data() {
-    return {
-      goTop: false
-    }
-  },
-  activated() {
-    this.handleScroll()
-    window.addEventListener('scroll', this.handleScroll, true)
-  },
-  deactivated() {
-    window.removeEventListener('scroll', this.handleScroll, true)
-  },
-  methods: {
-    getScrollLength() {
-        return document.documentElement.scrollTop || document.body.scrollTop
-    },
-    handleScroll() {
-      const scrollLength = this.getScrollLength()
-      this.goTop = (scrollLength > 30)
-    },
-    toTop() {
-      const scroll2Top = () => {
-          const scrollLength = this.getScrollLength()
-          if (scrollLength === 0) {
-              return
-          }
+const goTop = ref(false)
 
-          document.body.scrollTop = document.documentElement.scrollTop = scrollLength - 50
-          window.requestAnimationFrame(scroll2Top)
-      }
-
-      window.requestAnimationFrame(scroll2Top)
-    }
-  }
+function getScrollLength() {
+    return document.documentElement.scrollTop || document.body.scrollTop
 }
+
+function handleScroll() {
+    const scrollLength = getScrollLength()
+    goTop.value = scrollLength > 30
+}
+
+function toTop() {
+    const scroll2Top = () => {
+        const scrollLength = getScrollLength()
+        if (scrollLength === 0) {
+            return
+        }
+
+        document.body.scrollTop = document.documentElement.scrollTop = scrollLength - 50
+        window.requestAnimationFrame(scroll2Top)
+    }
+
+    window.requestAnimationFrame(scroll2Top)
+}
+
+onActivated(() => {
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, true)
+})
+
+onDeactivated(() => {
+    window.removeEventListener('scroll', handleScroll, true)
+})
 </script>
 
 <style lang="scss">
